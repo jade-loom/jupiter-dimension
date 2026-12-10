@@ -138,7 +138,7 @@ function makeArchive() {
     'A golden key rested on my glove until I struck a loose tile. All three turned toward me. I think they hear the stone. Walk softly on the lower stair.',
   ]);
   lectern(31, 5, 16, 'west', 'Last Watch', 'Keeper Nera', [
-    'Vale wanted to seal the eye. I moved the fragments into the vault before we closed the roof so the keys could still find their way home.',
+    'Vale wanted to seal the eye. I moved the survey lens into the vault before we closed the roof. The keys circled the skylight all night.',
     'If you came for the lens, take it. Leave one window uncovered. The next watch should be able to see the sky.',
   ]);
 }

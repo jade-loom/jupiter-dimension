@@ -22,6 +22,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
@@ -41,6 +42,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
@@ -314,6 +316,24 @@ public final class JupiterGameTests implements FabricGameTest {
         near(test, key.getMaxHealth(), 20, "Flying Key health");
         near(test, key.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE), 4, "Flying Key damage");
         near(test, key.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE), 24, "Flying Key detection");
+
+        assertDropThreshold(test, killer, key, 0.005F);
+        FlyingKey leader = Jupiter.FLYING_KEY.create(world);
+        leader.joinFlock(leader);
+        key.joinFlock(leader);
+        assertDropThreshold(test, killer, key, 0.005F);
+        assertDropThreshold(test, killer, leader, 0.025F);
+
+        ItemStack enchanted = blade.copy();
+        enchanted.addEnchantment(world.getRegistryManager().get(RegistryKeys.ENCHANTMENT).entryOf(Enchantments.LOOTING), 3);
+        killer.setStackInHand(Hand.MAIN_HAND, enchanted);
+        assertDropThreshold(test, killer, key, 0.005F);
+        assertDropThreshold(test, killer, leader, 0.025F);
+        killer.setStackInHand(Hand.MAIN_HAND, blade);
+    }
+
+    private static void assertDropThreshold(TestContext test, ServerPlayerEntity killer, FlyingKey key, float chance) {
+        ServerWorld world = test.getWorld();
         var damage = world.getDamageSources().playerAttack(killer);
         var table = world.getServer().getReloadableRegistries().getLootTable(key.getLootTable());
         var context = new LootContextParameterSet.Builder(world)
@@ -324,21 +344,19 @@ public final class JupiterGameTests implements FabricGameTest {
                 .add(LootContextParameters.DIRECT_ATTACKING_ENTITY, killer)
                 .add(LootContextParameters.LAST_DAMAGE_PLAYER, killer)
                 .build(LootContextTypes.ENTITY);
-        for (int i = 0; i < 30; i++) {
-            int count = fragmentCount(table.generateLoot(context));
-            test.assertTrue(count >= 1 && count <= 3, "Flying Key loot was outside the 1–3 base range");
-        }
-        ItemStack enchanted = blade.copy();
-        enchanted.addEnchantment(world.getRegistryManager().get(RegistryKeys.ENCHANTMENT).entryOf(Enchantments.LOOTING), 3);
-        killer.setStackInHand(Hand.MAIN_HAND, enchanted);
-        boolean extra = false;
-        for (int i = 0; i < 30; i++) {
-            int count = fragmentCount(table.generateLoot(context));
-            test.assertTrue(count >= 1 && count <= 6, "Looting III drop was outside the 1–6 range");
-            extra |= count > 3;
-        }
-        test.assertTrue(extra, "Looting III never increased the key fragment drop");
-        killer.setStackInHand(Hand.MAIN_HAND, blade);
+        test.assertEquals(fragmentCount(roll(table, context, Math.nextDown(chance))), 1,
+                "A successful roll must drop exactly one Key Fragment");
+        test.assertEquals(fragmentCount(roll(table, context, chance)), 0,
+                "A roll at the probability threshold must drop no Key Fragments");
+    }
+
+    private static List<ItemStack> roll(LootTable table, LootContextParameterSet context, float value) {
+        return table.generateLoot(context, new CheckedRandom(0) {
+            @Override
+            public float nextFloat() {
+                return value;
+            }
+        });
     }
 
     private static int fragmentCount(List<ItemStack> stacks) {

@@ -107,8 +107,11 @@ public final class AtlasGameTests implements FabricGameTest {
         var table = world.getServer().getReloadableRegistries().getLootTable(chest.getLootTable());
         var context = new LootContextParameterSet.Builder(world).add(LootContextParameters.ORIGIN, Vec3d.ofCenter(chestPos))
                 .build(LootContextTypes.CHEST);
-        test.assertTrue(table.generateLoot(context).stream().anyMatch(stack -> stack.isOf(guaranteed.getItem())),
+        var loot = table.generateLoot(context);
+        test.assertTrue(loot.stream().anyMatch(stack -> stack.isOf(guaranteed.getItem())),
                 "Loot chest did not contain its guaranteed item at " + waypoint);
+        test.assertTrue(loot.stream().noneMatch(stack -> stack.isOf(Jupiter.KEY_FRAGMENT)),
+                "A structure chest dropped a Key Fragment at " + waypoint);
     }
 
     private static ItemStack craftAtlas(ServerWorld world) {

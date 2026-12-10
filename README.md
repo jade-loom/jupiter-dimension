@@ -1,6 +1,6 @@
 # Jupiter Dimension
 
-Jupiter Dimension 1.2.2 runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Loader 0.16.14 or newer, and Fabric API 0.116.7+1.21.1 or newer for Minecraft 1.21.1. Install the mod and Fabric API on the client and on any dedicated server you join.
+Jupiter Dimension 1.2.3 runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Loader 0.16.14 or newer, and Fabric API 0.116.7+1.21.1 or newer for Minecraft 1.21.1. Install the mod and Fabric API on the client and on any dedicated server you join.
 
 [Download the mod from GitHub Releases](https://github.com/jade-loom/jupiter-dimension/releases/latest).
 
@@ -19,11 +19,13 @@ Right-click Jupiter’s arrival portal to return. You can also use `/jupiter ret
 
 Flying Keys fill the air in flocks of six or seven. They fly alongside their leader and regroup when they drift apart. Breaking a block or hitting a Flying Key alerts any Flying Keys within 16 blocks of the block or the key you hit. They pursue the player who provoked them and lose track after 30 seconds without spotting that player.
 
+Flying Keys are the sole source of Key Fragments. Each regular key has a 0.5% drop chance, and each flock leader has a 2.5% chance. A successful drop yields one fragment, regardless of Looting.
+
 Surround a diamond sword with four Key Fragments in a cross shape to craft the O Algo Blade. Its successful strikes release gold particles. The lift lasts two seconds and has a five-second cooldown. Use Key Fragments in an anvil to repair the blade.
 
 ## Expedition sites
 
-Look for a wide, dark oval with copper spires out in Jupiter's cloud bands. The lit staircase cut into the deck descends into the archive. Two expedition journals explain what happened there, and the vault holds Key Fragments, a named survey lens, and randomized valuables.
+Look for a wide, dark oval with copper spires out in Jupiter's cloud bands. The lit staircase cut into the deck descends into the archive. Two expedition journals explain what happened there, and the vault holds a named survey lens and randomized valuables.
 
 The observatory generates as you explore new chunks on Jupiter. With cheats enabled, run `/locate structure jupiter:black_spot` from Jupiter to look for one nearby.
 

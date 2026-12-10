@@ -85,6 +85,10 @@ public final class FlyingKey extends PathAwareEntity {
         return flockId;
     }
 
+    public boolean isFlockLeader() {
+        return flockId != null && getUuid().equals(flockLeaderId);
+    }
+
     public void joinFlock(FlyingKey leader) {
         flockId = leader.flockId == null ? leader.getUuid() : leader.flockId;
         flockLeaderId = leader.getUuid();
@@ -201,14 +205,14 @@ public final class FlyingKey extends PathAwareEntity {
 
         var members = world.getEntitiesByClass(FlyingKey.class, getBoundingBox().expand(FLOCK_SEARCH_RADIUS),
                 key -> key.isAlive() && flockId.equals(key.flockId));
-        if (!getUuid().equals(flockLeaderId)) {
+        if (!isFlockLeader()) {
             // Pick the same replacement across the flock after the original leader dies or unloads.
             var nextLeader = members.stream().min(Comparator.comparing(FlyingKey::getUuid)).orElse(this);
             for (FlyingKey member : members) {
                 member.joinFlock(nextLeader);
             }
         }
-        waitingForFlock = flockLeaderId.equals(getUuid()) && members.stream()
+        waitingForFlock = isFlockLeader() && members.stream()
                 .anyMatch(key -> squaredDistanceTo(key) > FLOCK_WAIT_DISTANCE * FLOCK_WAIT_DISTANCE);
     }
 

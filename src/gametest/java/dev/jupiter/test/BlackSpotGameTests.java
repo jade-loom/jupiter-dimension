@@ -71,13 +71,15 @@ public final class BlackSpotGameTests implements FabricGameTest {
                 .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(chest.getPos())).build(LootContextTypes.CHEST);
         var tables = jupiter.getServer().getReloadableRegistries();
         var loot = tables.getLootTable(chest.getLootTable()).generateLoot(contexts);
-        int fragments = loot.stream().filter(stack -> stack.isOf(Jupiter.KEY_FRAGMENT)).mapToInt(ItemStack::getCount).sum();
-        test.assertTrue(fragments >= 3 && fragments <= 6, "The vault did not drop its guaranteed Key Fragments");
+        test.assertTrue(loot.stream().noneMatch(stack -> stack.isOf(Jupiter.KEY_FRAGMENT)),
+                "The vault dropped a Key Fragment");
         test.assertTrue(loot.stream().anyMatch(stack -> stack.isOf(Items.SPYGLASS)
                         && stack.getName().getString().equals("Storm Survey Lens")),
                 "The vault did not drop the named Storm Survey Lens");
-        test.assertTrue(!tables.getLootTable(barrel.getLootTable()).generateLoot(contexts).isEmpty(),
-                "The supply barrel had no loot");
+        var supplies = tables.getLootTable(barrel.getLootTable()).generateLoot(contexts);
+        test.assertTrue(!supplies.isEmpty(), "The supply barrel had no loot");
+        test.assertTrue(supplies.stream().noneMatch(stack -> stack.isOf(Jupiter.KEY_FRAGMENT)),
+                "The supply barrel dropped a Key Fragment");
 
         BlockPos preview = at(piece, 26, 12, 34);
         test.assertTrue(jupiter.getBlockState(preview).isAir() && jupiter.getBlockState(preview.up()).isAir()

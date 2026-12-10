@@ -1,9 +1,11 @@
 package dev.jupiter;
 
+import com.mojang.serialization.MapCodec;
 import dev.jupiter.atlas.AtlasDestinations;
 import dev.jupiter.atlas.AtlasScreenHandler;
 import dev.jupiter.atlas.JupiterAtlasItem;
 import dev.jupiter.entity.FlyingKey;
+import dev.jupiter.entity.FlockLeaderLootCondition;
 import dev.jupiter.world.JupiterPortal;
 import dev.jupiter.world.KeySpawning;
 import net.fabricmc.api.ModInitializer;
@@ -22,6 +24,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
+import net.minecraft.loot.condition.LootConditionType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -48,6 +51,9 @@ public final class Jupiter implements ModInitializer {
             EntityType.Builder.create(FlyingKey::new, SpawnGroup.AMBIENT)
                     .dimensions(0.85F, 0.9F).maxTrackingRange(8).trackingTickInterval(2).build(null));
     public static final Item KEY_FRAGMENT = registerItem("key_fragment", new Item(new Item.Settings()));
+    public static final LootConditionType FLOCK_LEADER_LOOT_CONDITION = Registry.register(
+            Registries.LOOT_CONDITION_TYPE, id("flock_leader"),
+            new LootConditionType(MapCodec.unit(FlockLeaderLootCondition.INSTANCE)));
     public static final Item O_ALGO_BLADE = registerItem("o_algo_blade", new OAlgoBlade());
     public static final Item ATLAS = registerItem("jupiter_atlas", new JupiterAtlasItem());
     public static final ScreenHandlerType<AtlasScreenHandler> ATLAS_HANDLER = Registry.register(
