@@ -1,0 +1,47 @@
+{
+  "portal_travel": {
+    "subtitle": "subtitles.jupiter.portal_travel",
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.charge",
+        "type": "event"
+      }
+    ]
+  },
+  "key_alert": {
+    "subtitle": "subtitles.jupiter.key_alert",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event"
+      }
+    ]
+  },
+  "key_hurt": {
+    "subtitle": "subtitles.jupiter.key_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "key_break": {
+    "subtitle": "subtitles.jupiter.key_break",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event"
+      }
+    ]
+  },
+  "blade_lift": {
+    "subtitle": "subtitles.jupiter.blade_lift",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
+  }
+}

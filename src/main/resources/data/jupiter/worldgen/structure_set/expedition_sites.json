@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "jupiter:listening_post",
+      "weight": 1
+    },
+    {
+      "structure": "jupiter:lantern_refuge",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 27,
+    "separation": 11,
+    "spread_type": "triangular",
+    "salt": 58027516,
+    "exclusion_zone": {
+      "other_set": "jupiter:black_spot",
+      "chunk_count": 5
+    }
+  }
+}

@@ -1,0 +1,64 @@
+plugins {
+    id 'fabric-loom' version '1.8.13'
+}
+
+version = project.mod_version
+group = 'dev.jupiter'
+
+base {
+    archivesName = 'jupiter-dimension'
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        jupiter {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+        jupiter_test {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        verifyServer {
+            server()
+            name 'Jupiter Game Tests'
+            source sourceSets.gametest
+            runDir 'run-verify'
+            vmArg '-Dfabric-api.gametest'
+            vmArg '-Dfabric-api.gametest.report-file=reports/game-tests.xml'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,11 @@
+{
+  "type": "jupiter:jupiter",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "jupiter:cloud_bands"
+    },
+    "settings": "jupiter:jupiter"
+  }
+}

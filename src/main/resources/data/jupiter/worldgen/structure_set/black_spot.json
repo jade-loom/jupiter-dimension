@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "jupiter:black_spot",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 17,
+    "spread_type": "triangular",
+    "salt": 58027515
+  }
+}

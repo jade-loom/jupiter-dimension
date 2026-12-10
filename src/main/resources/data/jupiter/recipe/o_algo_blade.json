@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " K ",
+    "KDK",
+    " K "
+  ],
+  "key": {
+    "K": {
+      "item": "jupiter:key_fragment"
+    },
+    "D": {
+      "item": "minecraft:diamond_sword"
+    }
+  },
+  "result": {
+    "id": "jupiter:o_algo_blade",
+    "count": 1
+  }
+}

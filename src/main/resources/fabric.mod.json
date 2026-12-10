@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "jupiter",
+  "version": "${version}",
+  "name": "Jupiter Dimension",
+  "description": "Travel to Jupiter, encounter Flying Keys, and forge the O Algo Blade.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.jupiter.Jupiter"],
+    "client": ["dev.jupiter.client.JupiterClient"]
+  },
+  "mixins": [
+    "jupiter.mixins.json",
+    { "config": "jupiter.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "fabric-api": ">=0.116.7+1.21.1",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  }
+}

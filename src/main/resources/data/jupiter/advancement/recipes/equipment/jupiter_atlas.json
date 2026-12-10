@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_spyglass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:spyglass"
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "jupiter:jupiter_atlas"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_spyglass",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "jupiter:jupiter_atlas"
+    ]
+  }
+}
