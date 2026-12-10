@@ -4,6 +4,8 @@ import com.mojang.authlib.GameProfile;
 import dev.jupiter.Jupiter;
 import dev.jupiter.entity.FlyingKey;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
@@ -198,12 +200,36 @@ public final class JupiterGameTests implements FabricGameTest {
         test.runAtTick(210, () -> {
             Box area = player.getBoundingBox().expand(72);
             var keys = world.getEntitiesByClass(FlyingKey.class, area, FlyingKey::isAlive);
-            test.assertTrue(!keys.isEmpty() && keys.size() <= Jupiter.CONFIG.localSpawnCap(),
-                    "Expected 1–12 naturally spawned keys, found " + keys.size() + " at world tick " + world.getTime());
+            int cap = Jupiter.CONFIG.localSpawnCap();
+            int minimum = cap < 6 ? 0 : Math.min(48, Math.max(6, cap - 5));
+            test.assertTrue(keys.size() >= minimum && keys.size() <= cap,
+                    "Expected " + minimum + "–" + cap + " naturally spawned keys, found " + keys.size());
+            Jupiter.LOGGER.info("Measured {} naturally spawned Flying Keys around a player after 210 ticks (cap {})",
+                    keys.size(), cap);
+            var flockIds = new HashSet<UUID>();
+            for (FlyingKey key : keys) {
+                test.assertTrue(key.getFlockId() != null, "A naturally spawned key had no flock");
+                flockIds.add(key.getFlockId());
+            }
+            var flocks = new HashMap<UUID, List<FlyingKey>>();
+            for (var entity : world.iterateEntities()) {
+                if (entity instanceof FlyingKey key && key.isAlive() && flockIds.contains(key.getFlockId())) {
+                    flocks.computeIfAbsent(key.getFlockId(), ignored -> new ArrayList<>()).add(key);
+                }
+            }
+            for (var flock : flocks.values()) {
+                test.assertTrue(flock.size() == 6 || flock.size() == 7,
+                        "A natural flock contained " + flock.size() + " keys");
+                for (FlyingKey key : flock) {
+                    test.assertTrue(flock.stream().noneMatch(peer -> peer.squaredDistanceTo(key) > 400),
+                            "A natural flock drifted apart");
+                }
+            }
+            Jupiter.LOGGER.info("Verified {} natural flocks of six or seven that stayed together", flocks.size());
             var otherMobs = world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, area,
                     mob -> !(mob instanceof FlyingKey));
             test.assertTrue(otherMobs.isEmpty(), "A vanilla mob spawned naturally on Jupiter");
-            keys.forEach(FlyingKey::discard);
+            flocks.values().forEach(flock -> flock.forEach(FlyingKey::discard));
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 4; dz++) {
                     world.setChunkForced(centerX + dx, centerZ + dz, false);

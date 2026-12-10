@@ -17,7 +17,7 @@ Right-click Jupiter’s arrival portal to return. You can also use `/jupiter ret
 
 ## Flying Keys and the O Algo Blade
 
-Flying Keys hover alone and in small groups. Breaking a block or hitting a Flying Key alerts any Flying Keys within 16 blocks of the block or the key you hit. They pursue the player who provoked them and lose track after 30 seconds without spotting that player.
+Flying Keys fill the air in flocks of six or seven. They fly alongside their leader and regroup when they drift apart. Breaking a block or hitting a Flying Key alerts any Flying Keys within 16 blocks of the block or the key you hit. They pursue the player who provoked them and lose track after 30 seconds without spotting that player.
 
 Surround a diamond sword with four Key Fragments in a cross shape to craft the O Algo Blade. Its successful strikes release gold particles. The lift lasts two seconds and has a five-second cooldown. Use Key Fragments in an anvil to repair the blade.
 
@@ -41,5 +41,5 @@ Globe imagery courtesy NASA/JPL/Space Science Institute. [Cassini cylindrical ma
 
 - Build with `gradlew.bat build` on Windows or `./gradlew build` elsewhere. Use Java 21.
 - Run the dedicated-server integration checks with `gradlew.bat runVerifyServer` or `./gradlew runVerifyServer`. The report is written to `run-verify/reports/game-tests.xml`.
-- Edit `config/jupiter.properties` to change Flying Key health, damage, detection range, provocation range, or the local spawning cap. Changes take effect after restart.
+- Edit `config/jupiter.properties` to change Flying Key health, damage, detection range, provocation range, or the local spawning cap. The default cap is 80. The upgrade raises older default caps of 12 and preserves other values. Changes take effect after restart.
 - After editing the expedition sites or their journals, run `node tools/generate_structures.cjs` to rebuild their structure templates.

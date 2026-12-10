@@ -1,6 +1,8 @@
 package dev.jupiter.entity;
 
 import dev.jupiter.Jupiter;
+import dev.jupiter.world.KeySpawning;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -39,12 +41,19 @@ public final class FlyingKey extends PathAwareEntity {
     private static final int MEMORY_TICKS = 30 * 20;
     private static final int WINDUP_TICKS = 9;
     private static final int CHARGE_TICKS = 13;
+    private static final int FLOCK_REFRESH_TICKS = 16;
+    private static final int FLOCK_SEARCH_RADIUS = 40;
+    private static final int FLOCK_WAIT_DISTANCE = 10;
     private final Map<UUID, Grudge> grudges = new HashMap<>();
     private int phaseTicks;
     private int recoveryTicks;
     private int flightDelay;
     private UUID chargeTarget;
     private Vec3d chargeDirection = Vec3d.ZERO;
+    private UUID flockId;
+    private UUID flockLeaderId;
+    private FlyingKey flockLeader;
+    private boolean waitingForFlock;
 
     public FlyingKey(EntityType<? extends PathAwareEntity> type, World world) {
         super(type, world);
@@ -70,6 +79,17 @@ public final class FlyingKey extends PathAwareEntity {
 
     public byte flightPhase() {
         return dataTracker.get(FLIGHT_PHASE);
+    }
+
+    public UUID getFlockId() {
+        return flockId;
+    }
+
+    public void joinFlock(FlyingKey leader) {
+        flockId = leader.flockId == null ? leader.getUuid() : leader.flockId;
+        flockLeaderId = leader.getUuid();
+        flockLeader = leader;
+        waitingForFlock = false;
     }
 
     @Override
@@ -115,6 +135,9 @@ public final class FlyingKey extends PathAwareEntity {
     @Override
     protected void mobTick() {
         ServerWorld world = (ServerWorld) getWorld();
+        if (world.getTime() % FLOCK_REFRESH_TICKS == Math.floorMod(getId(), FLOCK_REFRESH_TICKS)) {
+            refreshFlock(world);
+        }
         if (world.getDifficulty() == Difficulty.PEACEFUL) {
             grudges.clear();
         }
@@ -131,6 +154,13 @@ public final class FlyingKey extends PathAwareEntity {
             setForwardSpeed(0);
             return;
         }
+        boolean following = flockLeader != null && flockLeader != this && flockLeader.isAlive();
+        if (following && (squaredDistanceTo(flockLeader) > 144
+                || target != null && flockLeader.squaredDistanceTo(target) > 256)) {
+            finishCharge();
+            followFlock();
+            return;
+        }
         if (flightPhase() != HOVERING) {
             if (target != null && target.getUuid().equals(chargeTarget)) {
                 tickCharge(world, target);
@@ -141,8 +171,65 @@ public final class FlyingKey extends PathAwareEntity {
         }
         if (target != null) {
             pursue(target);
+        } else if (following) {
+            followFlock();
+        } else if (waitingForFlock) {
+            getNavigation().stop();
         } else {
             wander(world);
+        }
+    }
+
+    private void refreshFlock(ServerWorld world) {
+        if (flockId == null) {
+            var unassigned = world.getEntitiesByClass(FlyingKey.class, getBoundingBox().expand(8),
+                    key -> key.isAlive() && key != this && key.flockId == null);
+            if (unassigned.isEmpty()) return;
+            // Keys saved before flocking was introduced can form a local flock too.
+            joinFlock(this);
+            unassigned.stream().sorted(Comparator.comparingDouble(this::squaredDistanceTo))
+                    .limit(KeySpawning.MAX_FLOCK_SIZE - 1).forEach(key -> key.joinFlock(this));
+            return;
+        }
+
+        if (world.getEntity(flockLeaderId) instanceof FlyingKey leader && leader.isAlive()
+                && flockId.equals(leader.flockId) && leader != this) {
+            flockLeader = leader;
+            waitingForFlock = false;
+            return;
+        }
+
+        var members = world.getEntitiesByClass(FlyingKey.class, getBoundingBox().expand(FLOCK_SEARCH_RADIUS),
+                key -> key.isAlive() && flockId.equals(key.flockId));
+        if (!getUuid().equals(flockLeaderId)) {
+            // Pick the same replacement across the flock after the original leader dies or unloads.
+            var nextLeader = members.stream().min(Comparator.comparing(FlyingKey::getUuid)).orElse(this);
+            for (FlyingKey member : members) {
+                member.joinFlock(nextLeader);
+            }
+        }
+        waitingForFlock = flockLeaderId.equals(getUuid()) && members.stream()
+                .anyMatch(key -> squaredDistanceTo(key) > FLOCK_WAIT_DISTANCE * FLOCK_WAIT_DISTANCE);
+    }
+
+    private void followFlock() {
+        if (--flightDelay > 0) return;
+        flightDelay = 12;
+
+        int offset = getUuid().hashCode();
+        double angle = (offset & 255) * Math.PI / 128;
+        double radius = 1.8 + (offset >>> 8 & 3) * 0.48;
+        double height = (offset >>> 10 & 3) * 0.55 - 0.8;
+        Vec3d anchor = flockLeader.getPos();
+        Vec3d destination = anchor.add(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+        double distance = squaredDistanceTo(destination);
+        if (distance < 2.25) {
+            getNavigation().stop();
+            return;
+        }
+        double speed = distance > 36 ? 1.18 : 0.92;
+        if (!moveNear(destination, speed)) {
+            moveNear(anchor, speed);
         }
     }
 
@@ -245,13 +332,6 @@ public final class FlyingKey extends PathAwareEntity {
         }
 
         Vec3d center = getPos();
-        if (random.nextInt(4) == 0) {
-            var neighbors = world.getEntitiesByClass(FlyingKey.class, getBoundingBox().expand(9),
-                    key -> key != this && key.isAlive() && key.grudges.isEmpty());
-            if (!neighbors.isEmpty()) {
-                center = neighbors.get(random.nextInt(neighbors.size())).getPos();
-            }
-        }
         for (int attempt = 0; attempt < 8; attempt++) {
             Vec3d candidate = center.add(random.nextBetween(-7, 7), random.nextBetween(-3, 3), random.nextBetween(-7, 7));
             BlockPos pos = BlockPos.ofFloored(candidate);
@@ -283,6 +363,10 @@ public final class FlyingKey extends PathAwareEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        if (flockId != null) {
+            nbt.putUuid("Flock", flockId);
+            nbt.putUuid("FlockLeader", flockLeaderId);
+        }
         NbtList list = new NbtList();
         for (var entry : grudges.entrySet()) {
             Grudge grudge = entry.getValue();
@@ -300,6 +384,10 @@ public final class FlyingKey extends PathAwareEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        flockId = nbt.containsUuid("Flock") ? nbt.getUuid("Flock") : null;
+        flockLeaderId = nbt.containsUuid("FlockLeader") ? nbt.getUuid("FlockLeader") : flockId;
+        flockLeader = null;
+        waitingForFlock = false;
         grudges.clear();
         NbtList list = nbt.getList("Grudges", NbtElement.COMPOUND_TYPE);
         for (int i = 0; i < list.size(); i++) {

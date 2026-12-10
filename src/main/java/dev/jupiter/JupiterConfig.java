@@ -11,6 +11,8 @@ import net.minecraft.util.math.MathHelper;
 
 public record JupiterConfig(double keyHealth, double keyDamage, double detectionRange,
                             double provocationRange, int localSpawnCap) {
+    private static final int DEFAULT_SPAWN_CAP = 80;
+
     static JupiterConfig load() {
         Path path = FabricLoader.getInstance().getConfigDir().resolve("jupiter.properties");
         Properties values = new Properties();
@@ -18,14 +20,20 @@ public record JupiterConfig(double keyHealth, double keyDamage, double detection
         values.setProperty("keyDamage", "4");
         values.setProperty("detectionRange", "24");
         values.setProperty("provocationRange", "16");
-        values.setProperty("localSpawnCap", "12");
+        values.setProperty("localSpawnCap", Integer.toString(DEFAULT_SPAWN_CAP));
 
         try {
-            if (Files.exists(path)) {
+            boolean newFile = !Files.exists(path);
+            if (!newFile) {
                 try (Reader reader = Files.newBufferedReader(path)) {
                     values.load(reader);
                 }
-            } else {
+            }
+            if (newFile || !values.containsKey("configVersion")) {
+                if ("12".equals(values.getProperty("localSpawnCap").trim())) {
+                    values.setProperty("localSpawnCap", Integer.toString(DEFAULT_SPAWN_CAP));
+                }
+                values.setProperty("configVersion", "2");
                 Files.createDirectories(path.getParent());
                 try (Writer writer = Files.newBufferedWriter(path)) {
                     values.store(writer, "Jupiter Dimension. Distances are in blocks. Changes require a restart.");
@@ -39,7 +47,7 @@ public record JupiterConfig(double keyHealth, double keyDamage, double detection
                 read(values, "keyDamage", 4, 0, 40),
                 read(values, "detectionRange", 24, 4, 64),
                 read(values, "provocationRange", 16, 1, 64),
-                (int) read(values, "localSpawnCap", 12, 1, 40));
+                (int) read(values, "localSpawnCap", DEFAULT_SPAWN_CAP, 1, 160));
     }
 
     private static double read(Properties values, String name, double fallback, double min, double max) {
